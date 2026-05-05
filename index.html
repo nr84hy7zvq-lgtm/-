@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 무역 유형은? | 한국무역협회 캠퍼스 어택</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --kita-navy: #002868;
+      --kita-blue: #0046AD;
+      --kita-sky:  #5B9BD5;
+      --accent:    #E8231A;
+      --bg:        #F2F5FA;
+      --card:      #FFFFFF;
+      --text:      #111827;
+      --sub:       #4B5563;
+      --border:    #D1D9E6;
+      --A: #0046AD;
+      --B: #E8231A;
+      --C: #047857;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--kita-navy);
+      padding: 0 0 0;
+    }
+
+    .kita-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    /* KITA SVG 로고 */
+    .kita-logo svg { display: block; }
+
+    .campus-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 20px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 12px;
+    }
+
+    .header-body {
+      padding: 28px 24px 32px;
+      text-align: center;
+      color: #fff;
+    }
+    .header-body h1 {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .header-body p {
+      font-size: 13px;
+      opacity: 0.75;
+    }
+
+    /* ── Progress ── */
+    .progress-wrap {
+      background: var(--kita-navy);
+      padding: 0 24px 18px;
+      display: none;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255,255,255,0.6);
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+    .progress-bar {
+      height: 5px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 3px;
+      transition: width 0.45s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Container ── */
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 28px 16px 70px;
+    }
+
+    /* ── Screen ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── Intro ── */
+    .intro-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 36px 28px 32px;
+      box-shadow: 0 4px 24px rgba(0,40,104,.10);
+      text-align: center;
+    }
+    .intro-icon { font-size: 60px; margin-bottom: 18px; line-height: 1; }
+    .intro-card h2 {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--kita-navy);
+      margin-bottom: 12px;
+    }
+    .intro-card .intro-desc {
+      font-size: 14.5px;
+      color: var(--sub);
+      line-height: 1.75;
+      margin-bottom: 28px;
+    }
+    .type-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .tc {
+      border-radius: 14px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+    .tc.a { background: #EEF4FF; border: 2px solid #C3D5F5; }
+    .tc.b { background: #FFF0EF; border: 2px solid #F5C3C3; }
+    .tc.c { background: #ECFDF5; border: 2px solid #A7F3D0; }
+    .tc .tc-emoji { font-size: 28px; margin-bottom: 8px; }
+    .tc .tc-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+    }
+    .tc.a .tc-tag { background: var(--A); color: #fff; }
+    .tc.b .tc-tag { background: var(--B); color: #fff; }
+    .tc.c .tc-tag { background: var(--C); color: #fff; }
+    .tc .tc-name { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+    .tc .tc-sub  { font-size: 11px; color: var(--sub); line-height: 1.4; }
+
+    .intro-meta {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .meta-pill {
+      background: var(--bg);
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sub);
+      padding: 6px 14px;
+    }
+
+    /* ── Question ── */
+    .q-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(0,40,104,.09);
+      margin-bottom: 16px;
+    }
+    .q-num {
+      display: inline-block;
+      background: var(--kita-blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .q-text {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .opt:hover { border-color: var(--kita-sky); background: #F0F5FF; }
+
+    .opt.sel-A { border-color: var(--A); background: #EEF4FF; }
+    .opt.sel-B { border-color: var(--B); background: #FFF0EF; }
+    .opt.sel-C { border-color: var(--C); background: #ECFDF5; }
+
+    .opt-badge {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      color: var(--sub);
+      transition: all 0.18s;
+      margin-top: 1px;
+    }
+    .opt.sel-A .opt-badge { background: var(--A); border-color: var(--A); color: #fff; }
+    .opt.sel-B .opt-badge { background: var(--B); border-color: var(--B); color: #fff; }
+    .opt.sel-C .opt-badge { background: var(--C); border-color: var(--C); color: #fff; }
+
+    .opt-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+
+    /* ── Nav ── */
+    .nav { display: flex; gap: 10px; }
+    .btn {
+      flex: 1;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-primary {
+      background: var(--kita-blue);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0,70,173,.28);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--kita-navy); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.35; cursor: default; transform: none; }
+    .btn-back {
+      flex: 0 0 72px;
+      background: var(--bg);
+      color: var(--sub);
+      border: 2px solid var(--border);
+    }
+    .btn-back:hover { background: var(--border); }
+
+    /* ── Result ── */
+    .result-top {
+      border-radius: 20px 20px 0 0;
+      padding: 36px 24px 30px;
+      text-align: center;
+      color: #fff;
+    }
+    .result-big-emoji { font-size: 72px; line-height: 1; margin-bottom: 16px; }
+    .result-type-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 13px;
+      margin-bottom: 12px;
+    }
+    .result-type-name {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .result-type-sub {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .result-body {
+      background: var(--card);
+      border-radius: 0 0 20px 20px;
+      padding: 26px 24px;
+      box-shadow: 0 8px 32px rgba(0,40,104,.12);
+      margin-bottom: 16px;
+    }
+
+    .result-desc {
+      font-size: 14.5px;
+      line-height: 1.8;
+      color: var(--sub);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--kita-blue);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .field-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .field-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .field-icon { font-size: 20px; }
+
+    .cert-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .cert-pill {
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 15px;
+      border: 2px solid;
+    }
+
+    /* Score bar */
+    .score-section { margin-bottom: 22px; }
+    .score-row { display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
+    .score-label { font-size: 12.5px; font-weight: 700; width: 64px; flex-shrink: 0; }
+    .score-bar-bg { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 5px; width: 0%; transition: width 1s cubic-bezier(.4,0,.2,1); }
+    .score-pct { font-size: 12px; font-weight: 700; width: 34px; text-align: right; color: var(--sub); }
+
+    /* Tie notice */
+    .tie-notice {
+      background: #FFF8E1;
+      border: 1px solid #FFD54F;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #7B5800;
+      margin-bottom: 18px;
+    }
+
+    /* Actions */
+    .result-actions { display: flex; gap: 10px; }
+    .btn-restart {
+      flex: 1; padding: 16px;
+      background: var(--bg); border: 2px solid var(--border);
+      border-radius: 14px; font-size: 15px; font-weight: 800;
+      cursor: pointer; color: var(--sub); transition: all 0.18s;
+    }
+    .btn-restart:hover { background: var(--border); }
+    .btn-kita {
+      flex: 1; padding: 16px;
+      background: var(--kita-navy); color: #fff;
+      border: none; border-radius: 14px;
+      font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .btn-kita:hover { background: var(--kita-blue); }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 11.5px;
+      color: #9CA3AF;
+    }
+    .footer strong { color: var(--kita-blue); }
+
+    @media (max-width: 480px) {
+      .type-cards { grid-template-columns: 1fr; }
+      .kita-bar { padding: 12px 16px; }
+      .q-card { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="kita-bar">
+    <!-- KITA 공식 로고 (SVG 인라인) -->
+    <div class="kita-logo">
+      <svg width="130" height="36" viewBox="0 0 130 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- KITA 워드마크 -->
+        <text x="0" y="14" font-family="Arial, sans-serif" font-size="10" font-weight="700" fill="rgba(255,255,255,0.7)" letter-spacing="1">한국무역협회</text>
+        <!-- K -->
+        <path d="M2 19 L2 33 M2 25 L10 19 M2 25 L10 33" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- I -->
+        <line x1="16" y1="19" x2="16" y2="33" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- T -->
+        <line x1="22" y1="19" x2="32" y2="19" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+        <line x1="27" y1="19" x2="27" y2="33" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- A -->
+        <path d="M36 33 L41 19 L46 33 M37.8 28 L44.2 28" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 구분선 -->
+        <line x1="54" y1="18" x2="54" y2="34" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+        <!-- 영문 풀네임 -->
+        <text x="60" y="25" font-family="Arial, sans-serif" font-size="7.5" font-weight="400" fill="rgba(255,255,255,0.65)" letter-spacing="0.3">Korea International</text>
+        <text x="60" y="33" font-family="Arial, sans-serif" font-size="7.5" font-weight="400" fill="rgba(255,255,255,0.65)" letter-spacing="0.3">Trade Association</text>
+      </svg>
+    </div>
+    <div class="campus-badge">캠퍼스 어택 2026</div>
+  </div>
+
+  <div class="header-body" id="headerBody">
+    <h1>나의 무역 유형은?</h1>
+    <p>10가지 질문으로 알아보는 나의 무역 성향 · 약 3분</p>
+  </div>
+</div>
+
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-info">
+    <span id="progressLabel">0 / 10</span>
+    <span id="progressPct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ── 인트로 ── -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <div class="intro-icon">🌐</div>
+      <h2>당신의 무역 DNA를 찾아드립니다</h2>
+      <p class="intro-desc">
+        무역의 세계는 넓습니다.<br>
+        10가지 질문을 통해 나에게 딱 맞는<br>
+        <strong>무역 유형과 추천 직무·자격증</strong>을 알아보세요!
+      </p>
+
+      <div class="type-cards">
+        <div class="tc a">
+          <div class="tc-emoji">📋</div>
+          <div class="tc-tag">A형</div>
+          <div class="tc-name">꼼꼼한<br>관리형</div>
+          <div class="tc-sub">통관·관세·물류</div>
+        </div>
+        <div class="tc b">
+          <div class="tc-emoji">🚀</div>
+          <div class="tc-tag">B형</div>
+          <div class="tc-name">활동적인<br>개척자형</div>
+          <div class="tc-sub">해외영업·마케팅</div>
+        </div>
+        <div class="tc c">
+          <div class="tc-emoji">📊</div>
+          <div class="tc-tag">C형</div>
+          <div class="tc-name">전략적<br>분석형</div>
+          <div class="tc-sub">무역정책·시장분석</div>
+        </div>
+      </div>
+
+      <div class="intro-meta">
+        <span class="meta-pill">⏱ 약 3분 소요</span>
+        <span class="meta-pill">📝 10가지 질문</span>
+        <span class="meta-pill">🎯 3가지 유형</span>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%" onclick="startSurvey()">테스트 시작하기 →</button>
+    </div>
+  </div>
+
+  <!-- ── 질문 ── -->
+  <div class="screen" id="screen-q">
+    <div class="q-card" id="qCard"></div>
+    <div class="nav">
+      <button class="btn btn-back" onclick="prevQ()">←</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextQ()" disabled>다음 →</button>
+    </div>
+  </div>
+
+  <!-- ── 결과 ── -->
+  <div class="screen" id="screen-result">
+    <div id="resultTop" class="result-top"></div>
+    <div class="result-body" id="resultBody"></div>
+    <div class="result-actions">
+      <button class="btn-restart" onclick="restart()">🔄 다시하기</button>
+      <button class="btn-kita" onclick="goKita()">🌐 KITA 바로가기</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>한국무역협회(KITA)</strong> 캠퍼스 어택 2026<br>
+  본 결과는 무역 커리어 탐색을 위한 참고용입니다
+</div>
+
+<script>
+// ── 질문 데이터 ──────────────────────────────────────────
+const QUESTIONS = [
+  {
+    text: "새로운 도시로 여행을 떠날 때 나의 스타일은?",
+    opts: [
+      { type:'A', text:"분 단위로 이동 경로와 예산을 짠 엑셀 표를 지참한다." },
+      { type:'B', text:"현지인들과 어울릴 수 있는 핫플레이스를 찾아보고 일단 떠난다." },
+      { type:'C', text:"해당 도시의 역사, 경제적 배경, 주요 산업군을 먼저 검색해 본다." },
+    ]
+  },
+  {
+    text: "팀 프로젝트를 할 때 내가 가장 자신 있는 역할은?",
+    opts: [
+      { type:'A', text:"자료 취합, 오타 검수, 최종 보고서 서식 정리." },
+      { type:'B', text:"팀원 간 의견 조율 및 대외적인 발표와 질의응답." },
+      { type:'C', text:"주제 선정 및 전체적인 논리 구조 기획과 데이터 분석." },
+    ]
+  },
+  {
+    text: "약속 시간에 친구가 갑자기 늦는다는 연락을 보낸다면?",
+    opts: [
+      { type:'A', text:"다음 일정에 차질이 없는지 확인하고 정확히 몇 분 늦는지 묻는다." },
+      { type:'B', text:"근처 구경할 곳을 찾아보며 \"천천히 와!\"라고 유연하게 답한다." },
+      { type:'C', text:"기다리는 동안 읽을거리나 정보를 찾아보며 시간을 효율적으로 쓴다." },
+    ]
+  },
+  {
+    text: "글로벌 뉴스를 볼 때 주로 시선이 머무는 곳은?",
+    opts: [
+      { type:'A', text:"관세 인상, 검역 강화 등 새로운 수출입 규제 소식." },
+      { type:'B', text:"K-푸드나 K-팝 등 해외에서 유행하는 트렌드와 마케팅 성공 사례." },
+      { type:'C', text:"원유 가격 변동, 환율 추이 등 거시 경제 지표의 변화." },
+    ]
+  },
+  {
+    text: "나의 의사소통 스타일은 어떤 편인가요?",
+    opts: [
+      { type:'A', text:"오해의 소지가 없도록 정확한 용어와 수치를 사용하는 정제된 글." },
+      { type:'B', text:"상대방의 감정에 공감하며 친근하게 다가가는 대화와 설득." },
+      { type:'C', text:"객관적인 데이터와 논리적인 근거를 바탕으로 한 핵심 중심의 보고." },
+    ]
+  },
+  {
+    text: "복잡한 표나 엑셀 데이터를 마주했을 때 나의 반응은?",
+    opts: [
+      { type:'A', text:"수치 오류나 빈칸이 없는지 꼼꼼하게 대조하며 검토한다." },
+      { type:'B', text:"필요한 핵심 수치만 빠르게 파악한 후 바로 실행에 옮긴다." },
+      { type:'C', text:"데이터들 사이의 숨겨진 상관관계나 미래 추세를 찾아보려 한다." },
+    ]
+  },
+  {
+    text: "나에게 더 큰 성취감을 주는 상황은?",
+    opts: [
+      { type:'A', text:"정해진 절차에 따라 업무를 완벽하게 처리하여 '0% 사고'를 달성했을 때." },
+      { type:'B', text:"어려운 협상 끝에 새로운 거래처나 파트너의 마음을 얻었을 때." },
+      { type:'C', text:"시장의 흐름을 미리 예측하여 적절한 전략을 제안했을 때." },
+    ]
+  },
+  {
+    text: "내가 꿈꾸는 이상적인 업무 환경은?",
+    opts: [
+      { type:'A', text:"체계적인 시스템과 매뉴얼이 갖춰진 안정적인 오피스." },
+      { type:'B', text:"다양한 사람들을 만나며 전 세계를 무대로 뛰는 역동적인 현장." },
+      { type:'C', text:"방대한 자료를 분석하며 전략을 구상할 수 있는 집중된 공간." },
+    ]
+  },
+  {
+    text: "어려운 문제에 봉착했을 때 나의 해결 방식은?",
+    opts: [
+      { type:'A', text:"기존 사례(Case Study)나 관련 규정을 찾아보며 정석대로 해결한다." },
+      { type:'B', text:"주변의 도움을 구하거나 새로운 아이디어를 던져 돌파구를 찾는다." },
+      { type:'C', text:"문제의 근본 원인을 파악하기 위해 논리적으로 파고든다." },
+    ]
+  },
+  {
+    text: "무역에서 가장 핵심적인 역량은 무엇이라고 생각하시나요?",
+    opts: [
+      { type:'A', text:"정확한 물류 시스템 관리와 꼼꼼한 통관 절차 이행." },
+      { type:'B', text:"국경을 넘나드는 네트워킹과 공격적인 해외 시장 개척." },
+      { type:'C', text:"글로벌 트렌드를 읽고 대응하는 통찰력과 전략 수립." },
+    ]
+  },
+];
+
+// ── 유형 데이터 ──────────────────────────────────────────
+const TYPES = {
+  A: {
+    emoji: '📋',
+    tag: 'A형',
+    name: '꼼꼼한 관리형',
+    sub: 'Detail-Oriented Manager',
+    grad1: '#002868', grad2: '#0046AD',
+    pillBg: '#EEF4FF', pillBorder: '#4A78D0', pillColor: '#002868',
+    desc: '정확성과 체계적인 프로세스 관리가 뛰어난 무역인입니다. 복잡한 서류와 규정 속에서도 오류 없이 업무를 완수하는 능력이 강점입니다. 통관·관세·물류 분야에서 신뢰받는 전문가로 성장할 가능성이 높습니다.',
+    fields: [
+      { icon:'🚢', text:'통관 및 관세 전문가' },
+      { icon:'📦', text:'국제물류 및 포워딩' },
+      { icon:'🗂️', text:'무역 서류 관리 및 내국신용장' },
+    ],
+    certs: ['국제무역사', '물류관리사', '관세사', '보세사'],
+    barColor: '#0046AD'
+  },
+  B: {
+    emoji: '🚀',
+    tag: 'B형',
+    name: '활동적인 개척자형',
+    sub: 'Active Pioneer',
+    grad1: '#8B0000', grad2: '#E8231A',
+    pillBg: '#FFF0EF', pillBorder: '#E87070', pillColor: '#8B0000',
+    desc: '사람을 끌어당기는 에너지와 추진력으로 새로운 시장을 개척하는 무역인입니다. 다양한 문화와 언어에 거부감이 없으며, 현장에서 직접 관계를 맺고 기회를 만드는 것에서 에너지를 얻습니다.',
+    fields: [
+      { icon:'🌏', text:'해외 영업 및 바이어 발굴' },
+      { icon:'📣', text:'글로벌 마케팅·전시회 기획' },
+      { icon:'🤝', text:'무역 협상 및 에이전트 관리' },
+    ],
+    certs: ['OPIc', '무역영어 1급', 'TOEIC Speaking', '해외영업관리사'],
+    barColor: '#E8231A'
+  },
+  C: {
+    emoji: '📊',
+    tag: 'C형',
+    name: '전략적 분석형',
+    sub: 'Strategic Analyst',
+    grad1: '#064E3B', grad2: '#047857',
+    pillBg: '#ECFDF5', pillBorder: '#4CAF8A', pillColor: '#064E3B',
+    desc: '데이터와 거시 흐름을 꿰뚫는 통찰력이 강점인 무역인입니다. 시장의 변화를 읽고 전략적 방향을 제시하는 역할에서 빛을 발합니다. 무역 정책 연구·시장 분석·컨설팅 분야에서 전문성을 발휘할 수 있습니다.',
+    fields: [
+      { icon:'🔍', text:'무역 정책 연구 및 분석' },
+      { icon:'📈', text:'글로벌 시장 조사 및 전략 기획' },
+      { icon:'🏛️', text:'KITA·KOTRA·KEXIM 정책 직무' },
+    ],
+    certs: ['ADsP', '무역사', 'CFA 입문', '국제무역사'],
+    barColor: '#047857'
+  }
+};
+
+// ── 상태 ──────────────────────────────────────────────────
+let currentQ = 0;
+let answers  = Array(QUESTIONS.length).fill(null); // 'A' | 'B' | 'C' | null
+
+// ── 시작 ──────────────────────────────────────────────────
+function startSurvey() {
+  answers   = Array(QUESTIONS.length).fill(null);
+  currentQ  = 0;
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('headerBody').style.display   = 'none';
+  showScreen('screen-q');
+  renderQ();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgress(idx) {
+  const pct = Math.round((idx / QUESTIONS.length) * 100);
+  document.getElementById('progressLabel').textContent = `${idx} / ${QUESTIONS.length}`;
+  document.getElementById('progressPct').textContent   = `${pct}%`;
+  document.getElementById('progressFill').style.width  = pct + '%';
+}
+
+// ── 질문 렌더 ─────────────────────────────────────────────
+function renderQ() {
+  updateProgress(currentQ);
+  const q   = QUESTIONS[currentQ];
+  const sel = answers[currentQ];
+  const btn = document.getElementById('btnNext');
+  btn.disabled = sel === null;
+
+  const isLast = currentQ === QUESTIONS.length - 1;
+  btn.textContent = isLast ? '결과 보기 🎯' : '다음 →';
+
+  document.getElementById('qCard').innerHTML = `
+    <span class="q-num">Q${currentQ + 1} / ${QUESTIONS.length}</span>
+    <div class="q-text">${q.text}</div>
+    <div class="options">
+      ${q.opts.map(o => `
+        <div class="opt ${sel === o.type ? 'sel-'+o.type : ''}" onclick="selectOpt('${o.type}')">
+          <div class="opt-badge">${o.type}</div>
+          <div class="opt-text">${o.text}</div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function selectOpt(type) {
+  answers[currentQ] = type;
+  document.getElementById('btnNext').disabled = false;
+  renderQ();
+}
+
+function nextQ() {
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQ();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (currentQ === 0) {
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('headerBody').style.display   = 'block';
+    showScreen('screen-intro');
+    return;
+  }
+  currentQ--;
+  renderQ();
+}
+
+// ── 결과 ──────────────────────────────────────────────────
+function showResult() {
+  updateProgress(QUESTIONS.length);
+
+  // 집계
+  const count = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => { if (a) count[a]++; });
+
+  const sorted  = Object.entries(count).sort((a,b) => b[1]-a[1]);
+  const topType = sorted[0][0];
+  const topCnt  = sorted[0][1];
+  const isTie   = sorted[1][1] === topCnt;
+
+  const t = TYPES[topType];
+  const total = QUESTIONS.length;
+
+  // 결과 헤더
+  document.getElementById('resultTop').style.background =
+    `linear-gradient(135deg, ${t.grad1}, ${t.grad2})`;
+  document.getElementById('resultTop').innerHTML = `
+    <div class="result-big-emoji">${t.emoji}</div>
+    <div class="result-type-badge">${t.tag}</div>
+    <div class="result-type-name">${t.name}</div>
+    <div class="result-type-sub">${t.sub}</div>`;
+
+  // 점수 바
+  const scoreBars = sorted.map(([k, v]) => `
+    <div class="score-row">
+      <div class="score-label">${TYPES[k].emoji} ${TYPES[k].tag}</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="background:${TYPES[k].barColor}" data-w="${Math.round(v/total*100)}"></div>
+      </div>
+      <div class="score-pct">${v}/${total}</div>
+    </div>`).join('');
+
+  // 자격증 pills
+  const certs = t.certs.map(c =>
+    `<span class="cert-pill" style="background:${t.pillBg};border-color:${t.pillBorder};color:${t.pillColor}">${c}</span>`
+  ).join('');
+
+  // 추천 직무
+  const fields = t.fields.map(f =>
+    `<div class="field-item"><span class="field-icon">${f.icon}</span>${f.text}</div>`
+  ).join('');
+
+  document.getElementById('resultBody').innerHTML = `
+    ${isTie ? `<div class="tie-notice">⚡ 두 유형이 동점입니다! 아래 결과는 <strong>${t.tag} (${t.name})</strong> 기준이에요.</div>` : ''}
+    <div class="result-desc">${t.desc}</div>
+
+    <div style="margin-bottom:22px">
+      <div class="sec-title">📊 응답 분포</div>
+      <div class="score-section">${scoreBars}</div>
+    </div>
+
+    <div style="margin-bottom:22px">
+      <div class="sec-title">💼 추천 분야</div>
+      <div class="field-list">${fields}</div>
+    </div>
+
+    <div>
+      <div class="sec-title">📜 추천 자격증</div>
+      <div class="cert-list">${certs}</div>
+    </div>`;
+
+  showScreen('screen-result');
+
+  // 바 애니메이션
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 120);
+}
+
+// ── 기타 ──────────────────────────────────────────────────
+function restart() {
+  answers  = Array(QUESTIONS.length).fill(null);
+  currentQ = 0;
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('headerBody').style.display   = 'block';
+  showScreen('screen-intro');
+}
+
+function goKita() {
+  window.open('https://www.kita.net', '_blank');
+}
+</script>
+</body>
+</html>
